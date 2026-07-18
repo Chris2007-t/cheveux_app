@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pétition Citoyenne — Garde Cheveux Gabon 2027</title>
+    <meta name="description" content="Pétition contre l'obligation de se raser les cheveux dès la rentrée 2027 au Gabon. Chaque signature compte.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✊</text></svg>">
+</head>
+<body>
+
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="logo">CHEVEUX GABON</div>
+        <ul class="nav-links">
+            <li><a href="#hero">Accueil</a></li>
+            <li><a href="#galerie">Galerie</a></li>
+            <li><a href="#action">Signer</a></li>
+        </ul>
+    </nav>
+
+    <!-- ECRAN 1 : HERO -->
+    <section class="hero" id="hero">
+        <div class="bandeau-top">Pétition Citoyenne · Objectif Rentrée 2027</div>
+
+        <h1>Pétition contre l'obligation de se raser les cheveux dès la rentrée 2027 au Gabon</h1>
+
+        <p class="subtitle">Une coupure de cheveux ne dit rien de l'intelligence ni de la discipline d'un élève. Ce combat ne devrait pas exister — le vrai enjeu reste l'apprentissage.</p>
+
+        <div class="citation-box">
+            <p>
+                &laquo;&nbsp;Le fait de garder les cheveux en milieu scolaire ne fait pas d'un élève un idiot ou un délinquant. Nous voyons bien nos ancêtres et les intellectuels que le monde a connus avoir beaucoup de cheveux. Les peuples du Gabon — Fang, Punu, Myènè — ont toujours célébré la chevelure comme symbole de force, d'identité et de sagesse. Le vrai combat, c'est de se soucier de l'apprentissage des élèves. Donc stop à la coupure des cheveux en milieu scolaire.&nbsp;&raquo;
+            </p>
+            <span class="signature">— Texte de la pétition</span>
+        </div>
+
+        <a href="#galerie" class="scroll-indicator">&#8964;</a>
+    </section>
+
+    <!-- ECRAN 2 : GALERIE -->
+    <section class="galerie" id="galerie">
+        <h2>La beauté de nos cheveux</h2>
+        <p class="section-subtitle">Un héritage culturel à préserver, pas à effacer.</p>
+
+        <div class="galerie-grid">
+            <div class="card">
+                <span class="card-emoji">👨🏿‍🦱</span>
+                <div class="card-label">Tresses traditionnelles Fang</div>
+            </div>
+            <div class="card">
+                <span class="card-emoji">👩🏿‍🦱</span>
+                <div class="card-label">Coiffures Punu ancestrales</div>
+            </div>
+            <div class="card">
+                <span class="card-emoji">🧑🏿‍🦱</span>
+                <div class="card-label">Afro moderne gabonais</div>
+            </div>
+            <div class="card">
+                <span class="card-emoji">👩🏿</span>
+                <div class="card-label">Identité & fierté africaine</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ECRAN 3 : ACTION -->
+    <section class="action" id="action">
+        <div class="compteur">
+            <div class="nombre" id="signatureCount">{{ count }}</div>
+            <div class="label">signatures</div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-primary" id="signBtn" onclick="openModal()">Signer la pétition</button>
+            <button class="btn-secondary" onclick="sharePetition()">Partager</button>
+        </div>
+
+        <p class="footer-text">
+            Pétition citoyenne indépendante · Objectif rentrée 2027 — Chaque signature compte.
+        </p>
+    </section>
+
+    <!-- MODAL SIGNATURE -->
+    <div class="modal-overlay" id="modal">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+
+            <div id="formSection">
+                <h3>Signez la pétition</h3>
+                <p>Rejoignez les citoyens gabonais qui refusent cette mesure injuste.</p>
+                <form onsubmit="submitSignature(event)">
+                    <input type="text" id="nameInput" placeholder="Votre nom complet" required>
+                    <input type="email" id="emailInput" placeholder="Votre adresse email" required>
+                    <button type="submit" class="btn-submit">Confirmer ma signature</button>
+                </form>
+            </div>
+
+            <div class="success-message" id="successSection">
+                <div class="check">✊</div>
+                <h4>Merci pour votre signature !</h4>
+                <p>Ensemble, nous poussons un cri fort pour nos droits.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal() {
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('successSection').style.display = 'none';
+        }
+
+        function sharePetition() {
+            const text = "Signez la pétition contre l'obligation de se raser les cheveux dans les écoles au Gabon ! Chaque signature compte.";
+            const url = window.location.href;
+
+            if (navigator.share) {
+                navigator.share({ title: 'Pétition Cheveux Gabon', text: text, url: url });
+            } else if (navigator.clipboard) {
+                navigator.clipboard.writeText(text + ' ' + url);
+                alert('Lien copié dans le presse-papiers !');
+            } else {
+                window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url), '_blank');
+            }
+        }
+
+        async function submitSignature(e) {
+            e.preventDefault();
+            const name = document.getElementById('nameInput').value;
+            const email = document.getElementById('emailInput').value;
+
+            try {
+                const res = await fetch('/sign', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email })
+                });
+
+                const data = await res.json();
+
+                if (res.ok) {
+                    document.getElementById('signatureCount').textContent = data.count;
+                    document.getElementById('formSection').style.display = 'none';
+                    document.getElementById('successSection').style.display = 'block';
+                } else {
+                    alert(data.error || 'Erreur lors de la signature.');
+                }
+            } catch (err) {
+                alert('Erreur de connexion. Réessayez.');
+            }
+        }
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+
+</body>
+</html>

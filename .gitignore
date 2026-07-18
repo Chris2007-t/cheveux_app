@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.env
+signatures.json
+venv/
+node_modules/
